@@ -1,0 +1,52 @@
+from regression_hunter.app.services.repository.dependency_installer import DependencyInstaller
+from regression_hunter.app.services.runners.node_runner import NodeRunner
+from regression_hunter.app.services.sandbox.docker_sandbox import DockerSandbox
+from regression_hunter.app.services.repository.project_detector import ProjectDetector
+
+
+class SandboxManager:
+    def analyze_repo(self,repo_url:str,commit_sha:str,error_context):
+        sandbox = DockerSandbox() 
+        try:
+            sandbox.create()
+            print("Sandbox Created")
+
+            sandbox.clone_repo(repo_url)
+            print("Repository Cloned")
+
+            sandbox.checkout(commit_sha)
+            print("Commit Checked Out")
+
+            repository_data = sandbox.inspect_repo()
+            detector = ProjectDetector()
+
+            project = detector.detect(
+                files=repository_data["files"],
+                package_json=repository_data["package_json"],
+                pyproject_toml=repository_data["pyproject_toml"],
+                requirements_txt=repository_data["requirements_txt"],
+            )
+
+            print("Detected Project:", project)
+
+            installer = DependencyInstaller()
+            installation = installer.install(
+                sandbox=sandbox,
+                project=project,
+            )
+            print("Installation, completed")
+
+            runner = NodeRunner(sandbox)
+            runner.start()
+            print("Runner Started Successfully")
+
+            return {
+                "status": "success",
+                "project": project,
+                "files": repository_data["files"][:30],
+            }
+
+        finally:
+            sandbox.destroy()
+            print("Sandbox Destroyed")
+

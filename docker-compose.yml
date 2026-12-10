@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: regression-hunter-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: regression
+      POSTGRES_PASSWORD: development
+      POSTGRES_DB: regression_hunter
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
