@@ -1,4 +1,6 @@
 from regression_hunter.app.services.repository.dependency_installer import DependencyInstaller
+from regression_hunter.app.services.reproduction.reproducer import Reproducer
+from regression_hunter.app.services.reproduction.request_builder import RequestBuilder
 from regression_hunter.app.services.runners.node_runner import NodeRunner
 from regression_hunter.app.services.sandbox.docker_sandbox import DockerSandbox
 from regression_hunter.app.services.repository.project_detector import ProjectDetector
@@ -39,6 +41,18 @@ class SandboxManager:
             runner = NodeRunner(sandbox)
             runner.start()
             print("Runner Started Successfully")
+
+            request_builder = RequestBuilder()
+            request = request_builder.build(
+                event_payload=error_context['event_payload'],
+                request_method=error_context['request_method'],
+                request_path=error_context['request_path']
+            )
+            print("Request Build Successfully")
+
+            repoducer = Reproducer(sandbox)
+            reproduced_error_result = repoducer.reproduce(request)
+            print("Error Reproduced Successfully", reproduced_error_result)
 
             return {
                 "status": "success",
