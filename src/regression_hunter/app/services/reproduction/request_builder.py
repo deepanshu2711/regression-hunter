@@ -27,14 +27,15 @@ class RequestBuilder:
 
         if parsed_url.scheme and parsed_url.scheme not in ("http", "https"):
             raise ValueError("Unsupported request URL scheme")
+        if parsed_url.scheme and not parsed_url.netloc:
+            raise ValueError("Invalid absolute request URL")
 
-        if parsed_url.netloc and parsed_url.hostname not in (
-            "localhost",
-            "127.0.0.1",
-        ):
-            path = parsed_url.path
+        if parsed_url.netloc:
+            path = parsed_url.path or "/"
+            query_string = parsed_url.query
         else:
-            path = url
+            path = parsed_url.path
+            query_string = parsed_url.query
 
         if not path.startswith("/"):
             raise ValueError("Invalid request path")

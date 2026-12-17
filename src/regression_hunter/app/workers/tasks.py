@@ -38,6 +38,8 @@ def process_error_event(error_id:int):
         "event_payload": error.event_payload,
     }
 
+    print("request path:", error_context['request_path'])
+
     manager = SandboxManager()
     result = manager.analyze_repo(
         repo_url=repo_url,

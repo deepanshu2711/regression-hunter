@@ -1,4 +1,5 @@
 from regression_hunter.app.services.repository.dependency_installer import DependencyInstaller
+from regression_hunter.app.services.reproduction.error_matcher import ErrorMatcher
 from regression_hunter.app.services.reproduction.reproducer import Reproducer
 from regression_hunter.app.services.reproduction.request_builder import RequestBuilder
 from regression_hunter.app.services.runners.node_runner import NodeRunner
@@ -53,6 +54,14 @@ class SandboxManager:
             repoducer = Reproducer(sandbox)
             reproduced_error_result = repoducer.reproduce(request)
             print("Error Reproduced Successfully", reproduced_error_result)
+
+            error_matcher = ErrorMatcher()
+            error_matcher_result = error_matcher.match(
+                expected_type=error_context['exception_type'], 
+                expected_message=error_context['exception_message'],
+                actual_output=reproduced_error_result['body']
+            )
+            print('Error Matcher Run Successfully:', error_matcher_result)
 
             return {
                 "status": "success",
