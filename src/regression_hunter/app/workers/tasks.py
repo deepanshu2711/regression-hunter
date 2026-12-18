@@ -50,10 +50,6 @@ def process_error_event(error_id:int):
     print("Repository analysis:", result)
 
         # TODO:
-        # 1. Fetch repository information
-        # 2. Clone GitHub repository
-        # 3. Checkout the affected commit
-        # 4. Reproduce the error
         # 5. Generate failing test
         # 6. Attempt AI fix
         # 7. Create draft PR

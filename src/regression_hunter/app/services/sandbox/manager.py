@@ -5,6 +5,7 @@ from regression_hunter.app.services.reproduction.request_builder import RequestB
 from regression_hunter.app.services.runners.node_runner import NodeRunner
 from regression_hunter.app.services.sandbox.docker_sandbox import DockerSandbox
 from regression_hunter.app.services.repository.project_detector import ProjectDetector
+from regression_hunter.app.services.testing.test_generator import TestGenerator
 
 
 class SandboxManager:
@@ -63,10 +64,21 @@ class SandboxManager:
             )
             print('Error Matcher Run Successfully:', error_matcher_result)
 
+            generator = TestGenerator()
+            generated = generator.generate(
+                request=request,
+                error_context=error_context,
+                app_import_path="../app"
+            )
+
+            print("TestGenerator Run Successfully",generated.filename)
+            print("Generated Source",generated.source)
+
             return {
-                "status": "success",
-                "project": project,
-                "files": repository_data["files"][:30],
+                "status": "reproduced" if error_matcher_result['reproduced'] else "not_reproduced",
+                "project":project,
+                "reproduction": reproduced_error_result,
+                "error_match": error_matcher_result,
             }
 
         finally:
