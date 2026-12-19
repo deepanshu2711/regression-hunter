@@ -7,6 +7,7 @@ from regression_hunter.app.services.sandbox.docker_sandbox import DockerSandbox
 from regression_hunter.app.services.repository.project_detector import ProjectDetector
 from regression_hunter.app.services.testing.test_generator import TestGenerator
 from regression_hunter.app.services.testing.test_runner import TestRunner
+from regression_hunter.app.services.testing.test_validator import TestValidator
 
 
 class SandboxManager:
@@ -87,6 +88,15 @@ class SandboxManager:
             print("Stdout:", test_result.stdout)
             print("Stderr:", test_result.stderr)
 
+            validator = TestValidator()
+            validation = validator.validate(
+                test_result=test_result,
+                error_match_result=error_matcher_result
+            )
+            print("Test Validation:", validation)
+
+            #NOTE: Next PatchGenerator
+
             return {
                 "status": "reproduced" if error_matcher_result['reproduced'] else "not_reproduced",
                 "project":project,
@@ -95,6 +105,6 @@ class SandboxManager:
             }
 
         finally:
-            #sandbox.destroy()
+            sandbox.destroy()
             print("Sandbox Destroyed")
 
