@@ -51,9 +51,9 @@ class DockerSandbox:
             cap_drop=["ALL"],
             security_opt=["no-new-privileges:true"],
             tmpfs={
-              "/tmp": "rw,noexec,nosuid,size=64m,uid=1000,gid=1000",
-              "/workspace": "rw,nosuid,size=512m,uid=1000,gid=1000",
-             },
+                "/workspace": "rw,exec,nosuid,nodev,size=1g,uid=1000,gid=1000",
+                "/tmp":       "rw,exec,nosuid,nodev,size=512m,uid=1000,gid=1000",
+            },
             labels={
                 "app": "regression-hunter",
             },

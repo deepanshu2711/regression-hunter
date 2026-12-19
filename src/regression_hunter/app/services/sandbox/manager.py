@@ -6,6 +6,7 @@ from regression_hunter.app.services.runners.node_runner import NodeRunner
 from regression_hunter.app.services.sandbox.docker_sandbox import DockerSandbox
 from regression_hunter.app.services.repository.project_detector import ProjectDetector
 from regression_hunter.app.services.testing.test_generator import TestGenerator
+from regression_hunter.app.services.testing.test_runner import TestRunner
 
 
 class SandboxManager:
@@ -68,11 +69,23 @@ class SandboxManager:
             generated = generator.generate(
                 request=request,
                 error_context=error_context,
-                app_import_path="../app"
+                base_url="http://localhost:3000"
             )
 
             print("TestGenerator Run Successfully",generated.filename)
             print("Generated Source",generated.source)
+
+            test_runner = TestRunner()
+            test_result = test_runner.run(
+                sandbox=sandbox,
+                generated_test=generated,
+                project_info=project
+            )
+
+            print("Passed:", test_result.passed)
+            print("Exit code:", test_result.exit_code)
+            print("Stdout:", test_result.stdout)
+            print("Stderr:", test_result.stderr)
 
             return {
                 "status": "reproduced" if error_matcher_result['reproduced'] else "not_reproduced",
@@ -82,6 +95,6 @@ class SandboxManager:
             }
 
         finally:
-            sandbox.destroy()
+            #sandbox.destroy()
             print("Sandbox Destroyed")
 
